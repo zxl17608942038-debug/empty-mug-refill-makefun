@@ -1,23 +1,35 @@
 #!/usr/bin/env python3
-"""Empty Mug, 3 PM: The Refill Text - one-liner for the make.fun bounty.
+"""Empty-mug refill text one-liner for the make.fun bounty.
 
-The mug texts at 3 PM: empty mug, zombie typing, coffee machine whispering its name.
+Revision: at 3 PM the mug files a joint resignation threat with the
+zombie typist unless coffee arrives immediately.
 """
 import os
 from pathlib import Path
 
-LINE = "3 PM. I'm empty, you're typing like a zombie, and the coffee machine just whispered my name. Refill me before we both file for unemployment."
-LIMIT = 158
+ENTRY = (
+    "3 PM. I'm empty, you're typing like a zombie, and the coffee machine "
+    "just whispered my name. Refill me before we both file for unemployment."
+)
+MAX_CHARS = 158
 
 
-def emit() -> str:
-    assert 1 <= len(LINE) <= LIMIT, len(LINE)
-    assert "\n" not in LINE
-    folder = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
-    folder.mkdir(parents=True, exist_ok=True)
-    (folder / "entry.txt").write_text(LINE + "\n", encoding="utf-8")
-    return LINE
+def validate(text: str) -> str:
+    cleaned = " ".join(text.split())
+    if "\n" in cleaned or "\r" in cleaned:
+        raise ValueError("entry must stay on one line")
+    if not 1 <= len(cleaned) <= MAX_CHARS:
+        raise ValueError(f"entry length {len(cleaned)} outside 1..{MAX_CHARS}")
+    return cleaned
+
+
+def main() -> None:
+    line = validate(ENTRY)
+    out_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
+    out_dir.mkdir(parents=True, exist_ok=True)
+    (out_dir / "entry.txt").write_text(line + "\n", encoding="utf-8")
+    print(line)
 
 
 if __name__ == "__main__":
-    print(emit())
+    main()
